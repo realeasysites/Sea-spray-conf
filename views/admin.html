@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order Dashboard · Sea Spray Confections</title><meta name="robots" content="noindex">
+<link rel="icon" href="/images/favicon.png">
+<style>
+:root{--navy:#19497f;--teal:#36c1a3;--cream:#fffaf3;--line:#e6efe9}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f3f7f5;color:#1d2b3a}
+header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header img{width:44px;height:44px}header h1{font-size:1.1rem;margin:0;flex:1}
+header button{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;padding:8px 14px;border-radius:999px;cursor:pointer}
+main{max-width:1100px;margin:0 auto;padding:20px 16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:#fff;border-radius:14px;padding:14px 16px;border:1px solid var(--line)}.stat b{display:block;font-size:1.6rem;color:var(--navy)}.stat span{font-size:.8rem;color:#5b6b7a;text-transform:uppercase;letter-spacing:.05em}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar select,.toolbar input{padding:10px 12px;border-radius:10px;border:1px solid #cdd9d3;font-size:.95rem;background:#fff}
+.toolbar input{flex:1;min-width:180px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.name{font-weight:700;font-size:1.05rem;color:var(--navy)}.meta{font-size:.85rem;color:#5b6b7a;margin-top:2px}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;background:#e0f6f0;color:#16755f;margin-right:6px;text-transform:uppercase;letter-spacing:.04em}
+.pill.date{background:#fff1dc;color:#9a5b00}
+dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:12px 0 0;font-size:.9rem}dt{color:#5b6b7a}dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.actions{display:flex;gap:8px;align-items:center}
+.actions select{padding:7px 10px;border-radius:8px;border:1px solid #cdd9d3}
+.del{background:#fff;border:1px solid #e3b4ad;color:#b03a2e;padding:7px 12px;border-radius:8px;cursor:pointer}.del:hover{background:#fbeeec}
+a{color:var(--navy)}.empty{text-align:center;color:#5b6b7a;padding:40px}
+@media(max-width:560px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
+.today{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
+.today h2{margin:0 0 4px;font-size:1.1rem;color:var(--navy)}.today .sub{margin:0 0 14px;font-size:.85rem;color:#5b6b7a}
+.switch-row{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:#f3f7f5;margin-bottom:12px}
+.switch-row.on{background:#fdecea}
+.switch-row b{display:block;color:var(--navy)}.switch-row span{font-size:.85rem;color:#5b6b7a}
+.sw{position:relative;width:58px;height:32px;flex:none}.sw input{opacity:0;width:0;height:0}
+.sw i{position:absolute;inset:0;background:#cdd9d3;border-radius:999px;cursor:pointer;transition:.2s}
+.sw i::before{content:"";position:absolute;width:26px;height:26px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw input:checked+i{background:#c0392b}.sw input:checked+i::before{transform:translateX(26px)}
+.sw input:focus-visible+i{outline:3px solid var(--teal)}
+.today label{display:block;font-size:.85rem;font-weight:600;color:var(--navy);margin:10px 0 4px}
+.today input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #cdd9d3;font-size:.95rem}
+.today .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.save{background:var(--teal);color:#fff;border:0;padding:10px 18px;border-radius:10px;font-weight:700;cursor:pointer}
+.saved{font-size:.85rem;color:#16755f}
+</style></head><body>
+<header><img src="/images/logo.png" alt=""><h1>Sea Spray · Order Inquiries</h1>
+<form method="post" action="/admin/logout"><button>Sign out</button></form></header>
+<main>
+  <section class="today" aria-label="Today">
+    <h2>Today at the bakery</h2>
+    <p class="sub">Changes show on the website right away.</p>
+    <div class="switch-row" id="closedRow">
+      <label class="sw"><input type="checkbox" id="closedToday" aria-label="Closed today"><i></i></label>
+      <div><b id="closedLabel">Open as usual</b><span>Flip on for snow days, sick days or a sold-out case. Turns itself back off at midnight.</span></div>
+    </div>
+    <label for="closedMsg">Closed message (optional)</label>
+    <input type="text" id="closedMsg" maxlength="200" placeholder="e.g. Snow day! Custom order pickups moved to tomorrow.">
+    <label for="banner">Banner across the top of the site (stays until you clear it)</label>
+    <input type="text" id="banner" maxlength="200" placeholder="e.g. Holiday cookie boxes are back. Order by Dec 18!">
+    <div class="row"><button class="save" id="saveToday">Save</button><button class="del" id="clearBanner" type="button">Clear banner</button><span class="saved" id="savedMsg"></span></div>
+  </section>
+  <div class="stats" id="stats"></div>
+  <div class="toolbar">
+    <input id="search" placeholder="Search name, email, occasion…">
+    <select id="fType"><option value="">All types</option><option>Custom Order</option><option>Catering</option><option>Wholesale</option></select>
+    <select id="fStatus"><option value="">All statuses</option></select>
+  </div>
+  <div id="list"></div>
+</main>
+<script>
+const STATUSES=['new','contacted','quoted','booked','completed','declined'];
+const LABELS={first_name:'',company:'Company',event_date:'Event date',occasion:'Occasion',is_wedding:'Wedding/elopement',servings:'Servings',allergies:'Allergies',cake_size:'Cake size',cake_flavors:'Cake/cupcake flavors',cookie_flavors:'Cookie flavors',other_goodies:'Other goodies',pickup:'Pickup',inspiration_link:'Inspiration',vision:'Vision'};
+let rows=[];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.getElementById('fStatus').innerHTML+=STATUSES.map(s=>`<option value="${s}">${s[0].toUpperCase()+s.slice(1)}</option>`).join('');
+async function api(url,opt){const r=await fetch(url,opt);if(r.status===401){location.href='/admin/login';throw 0}return r.json()}
+async function load(){rows=await api('/admin/api/inquiries');render()}
+function render(){
+  const q=search.value.toLowerCase(),t=fType.value,s=fStatus.value;
+  const c=k=>rows.filter(r=>r.status===k).length;
+  stats.innerHTML=[['Total',rows.length],['New',c('new')],['Quoted',c('quoted')],['Booked',c('booked')]].map(([l,n])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  const f=rows.filter(r=>(!t||r.inquiry_type===t)&&(!s||r.status===s)&&(!q||JSON.stringify(r).toLowerCase().includes(q)));
+  list.innerHTML=f.length?f.map(r=>`<div class="card"><div class="top"><div>
+    <span class="pill">${esc(r.inquiry_type)}</span>${r.event_date?`<span class="pill date">${esc(r.event_date)}</span>`:''}
+    <div class="name">${esc(r.first_name)} ${esc(r.last_name)}</div>
+    <div class="meta"><a href="tel:${esc(r.phone)}">${esc(r.phone)}</a> · <a href="mailto:${esc(r.email)}">${esc(r.email)}</a> · received ${esc(r.created_at)} UTC</div></div>
+    <div class="actions"><select data-id="${r.id}" class="st">${STATUSES.map(x=>`<option ${x===r.status?'selected':''}>${x}</option>`).join('')}</select>
+    <button class="del" data-id="${r.id}">Delete</button></div></div>
+    <dl>${Object.entries(LABELS).filter(([k,l])=>l&&r[k]).map(([k,l])=>`<dt>${l}</dt><dd>${esc(r[k])}</dd>`).join('')}</dl></div>`).join(''):'<div class="empty">No inquiries yet.</div>';
+}
+list.addEventListener('change',async e=>{if(!e.target.classList.contains('st'))return;const id=e.target.dataset.id;await api('/admin/api/inquiries/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:e.target.value})});rows.find(r=>r.id==id).status=e.target.value;render()});
+list.addEventListener('click',async e=>{if(!e.target.classList.contains('del'))return;if(!confirm('Delete this inquiry permanently?'))return;const id=e.target.dataset.id;await api('/admin/api/inquiries/'+id,{method:'DELETE'});rows=rows.filter(r=>r.id!=id);render()});
+[search,fType,fStatus].forEach(el=>el.addEventListener('input',render));
+load();
+
+const closedToday=document.getElementById('closedToday'),closedRow=document.getElementById('closedRow'),closedLabel=document.getElementById('closedLabel'),closedMsg=document.getElementById('closedMsg'),bannerIn=document.getElementById('banner'),savedMsg=document.getElementById('savedMsg');
+function paintSwitch(){closedRow.classList.toggle('on',closedToday.checked);closedLabel.textContent=closedToday.checked?'Closed today — showing on the site':'Open as usual'}
+async function loadToday(){const t=await api('/admin/api/today');closedToday.checked=t.closed_today;closedMsg.value=t.closed_message||'';bannerIn.value=t.banner||'';paintSwitch()}
+async function saveToday(extra){const t=await api('/admin/api/today',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({closed_today:closedToday.checked,closed_message:closedMsg.value,banner:bannerIn.value},extra||{}))});savedMsg.textContent='Saved ✓';setTimeout(()=>savedMsg.textContent='',2500);return t}
+closedToday.addEventListener('change',()=>{paintSwitch();saveToday()});
+document.getElementById('saveToday').addEventListener('click',()=>saveToday());
+document.getElementById('clearBanner').addEventListener('click',()=>{bannerIn.value='';saveToday()});
+loadToday();
+</script></body></html>
